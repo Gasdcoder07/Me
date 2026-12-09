@@ -9,23 +9,32 @@ import { DocumentList } from '@/components/documents/DocumentList';
 import { CircleButton } from '@/components/ui/CircleButton';
 import { Screen } from '@/components/ui/Screen';
 import { SectionTitle } from '@/components/ui/SectionTitle';
+import { SearchBar } from '@/components/ui/SearchBar';
+import { useRouter } from 'expo-router';
 import { deleteDocument } from '@/data/documents';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useOwnerName } from '@/hooks/useOwnerName';
 import { ALL_DOCUMENTS, type StoredDocument } from '@/types/documents';
 
 export default function FilesScreen() {
+  const router = useRouter();
   const db = useSQLiteContext();
   const ownerName = useOwnerName();
   const { categories, documents, isLoading, reload } = useDocuments();
   const [filter, setFilter] = useState<string>(ALL_DOCUMENTS);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [openedDocument, setOpenedDocument] = useState<StoredDocument | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const visibleDocuments = useMemo(
-    () => (filter === ALL_DOCUMENTS ? documents : documents.filter((document) => document.categoryId === filter)),
-    [documents, filter],
-  );
+  const visibleDocuments = useMemo(() => {
+    const byFilter = filter === ALL_DOCUMENTS
+      ? documents
+      : documents.filter((document) => document.categoryId === filter);
+    const query = searchQuery.trim().toLocaleLowerCase();
+    return query
+      ? byFilter.filter((document) => document.name.toLocaleLowerCase().includes(query))
+      : byFilter;
+  }, [documents, filter, searchQuery]);
 
   // Stable across renders, so memoized document rows do not re-render with the screen.
   const handleDelete = useCallback(
@@ -65,14 +74,13 @@ export default function FilesScreen() {
               </Text>
             </View>
           </View>
-          <CircleButton
-            icon="plus"
-            label="Agregar documento"
-            variant="solid"
-            size={56}
-            onPress={() => setIsFormOpen(true)}
-          />
+          <View className="flex-row items-center gap-2">
+            <CircleButton icon="settings" label="Ajustes" variant="ghost" size={56} onPress={() => router.push('/settings')} />
+            <CircleButton icon="plus" label="Agregar documento" variant="solid" size={56} onPress={() => setIsFormOpen(true)} />
+          </View>
         </View>
+
+        <SearchBar value={searchQuery} onChangeText={setSearchQuery} placeholder="Buscar documentos..." />
 
         <CategoryFilter categories={categories} value={filter} onChange={setFilter} onChanged={reload} />
 

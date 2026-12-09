@@ -4,6 +4,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 export type IconName =
   | 'plus'
   | 'vault'
+  | 'shield'
   | 'files'
   | 'clock'
   | 'key'
@@ -16,6 +17,11 @@ export type IconName =
   | 'copy'
   | 'check'
   | 'palette'
+  | 'settings'
+  | 'eye'
+  | 'eyeOff'
+  | 'search'
+  | 'sparkles'
   | 'download';
 
 // Thin line icons on a 24-unit grid, drawn with simple geometric primitives.
@@ -30,6 +36,12 @@ const shapes: Record<IconName, ReactNode> = {
     <>
       <Rect x="4" y="4" width="16" height="16" rx="5" />
       <Circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  shield: (
+    <>
+      <Path d="M12 3l7 3v5c0 4.6-2.8 8-7 10-4.2-2-7-5.4-7-10V6z" />
+      <Path d="M9.5 12l1.7 1.7 3.7-4" />
     </>
   ),
   files: (
@@ -106,6 +118,36 @@ const shapes: Record<IconName, ReactNode> = {
       <Circle cx="7.5" cy="11" r="1" />
       <Circle cx="10.5" cy="7.5" r="1" />
       <Circle cx="15" cy="8" r="1" />
+    </>
+  ),
+  settings: (
+    <>
+      <Circle cx="12" cy="12" r="3" />
+      <Path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+    </>
+  ),
+  eye: (
+    <>
+      <Path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+      <Circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <Path d="M3 3l18 18" />
+      <Path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.5 3.2M6.2 7.3A15.5 15.5 0 0 0 2.5 12s3.5 6 9.5 6c1 0 2-.2 2.8-.5" />
+    </>
+  ),
+  search: (
+    <>
+      <Circle cx="10.5" cy="10.5" r="6.5" />
+      <Path d="M15.5 15.5L21 21" />
+    </>
+  ),
+  sparkles: (
+    <>
+      <Path d="M12 3l1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1-4.1-1.4 4.1-1.4z" />
+      <Path d="M18.5 14l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z" />
     </>
   ),
 };

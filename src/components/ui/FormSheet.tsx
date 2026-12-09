@@ -1,9 +1,10 @@
 import { type ReactNode, type RefObject, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ModalHeader } from '@/components/ui/ModalHeader';
 import { duration, easing, timing } from '@/constants/motion';
 import { radii } from '@/constants/theme';
 import { SCRIM, withAlpha } from '@/constants/themes';
@@ -79,10 +80,8 @@ export function FormSheet({ visible, onClose, scrollRef, children, footer }: For
             sheetStyle,
           ]}
         >
-          <View className="flex-row items-center justify-between px-6 pt-6">
-            <Pressable accessibilityRole="button" hitSlop={12} onPress={onClose}>
-              <Text className="font-medium text-base text-ink-muted">Cancelar</Text>
-            </Pressable>
+          <View className="px-6 pt-4">
+            <ModalHeader onClose={onClose} />
           </View>
 
           <ScrollView

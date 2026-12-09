@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSQLiteContext } from "expo-sqlite";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import { dayKey, formatLongDay, isSameDay, startOfMonth } from "@/utils/dates";
 
 export default function TimeScreen() {
   const db = useSQLiteContext();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [displayedMonth, setDisplayedMonth] = useState(() => startOfMonth(new Date()));
@@ -146,7 +147,14 @@ export default function TimeScreen() {
         }}
       >
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <NextReminderCard reminder={nextReminder} />
+          <NextReminderCard reminder={nextReminder} reminders={reminders} />
+          <CircleButton
+            icon="settings"
+            label="Ajustes"
+            variant="inverse"
+            size={56}
+            onPress={() => router.push('/settings')}
+          />
           <CircleButton
             icon="plus"
             label="Agregar recordatorio"

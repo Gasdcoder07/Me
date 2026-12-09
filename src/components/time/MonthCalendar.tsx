@@ -278,6 +278,18 @@ const DayCell = memo(function DayCell({
         </Text>
       </View>
 
+      {reminders.length > 0 && (
+        <View className="absolute bottom-1 self-center flex-row gap-1">
+          {reminders.slice(0, 3).map((reminder) => (
+            <View
+              key={reminder.id}
+              className="h-1 w-1 rounded-full"
+              style={{ backgroundColor: isSelected ? colors.onAccent : colors.accent }}
+            />
+          ))}
+        </View>
+      )}
+
       {shown.map((reminder) => (
         <ReminderChip
           key={reminder.id}

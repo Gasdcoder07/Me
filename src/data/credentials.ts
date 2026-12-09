@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 
+import { hasPasswordUnlock } from '@/services/crypto';
 import type { Credential, CredentialCategory } from '@/types/vault';
 
 export const CREDENTIALS_DATABASE_NAME = 'mi.db';
@@ -17,9 +18,15 @@ const secretKey = (credentialId: string) => `credential.${credentialId}`;
 
 // The secret is readable only while the device is unlocked, never leaves this device (no iCloud Keychain,
 // no encrypted backup), and is deleted if the device passcode is removed.
-const SECRET_OPTIONS: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
-};
+// Devices with no screen lock use an app password instead, so the passcode-only class is not available there.
+async function secretStorageOptions(): Promise<SecureStore.SecureStoreOptions> {
+  const usesPassword = await hasPasswordUnlock();
+  return {
+    keychainAccessible: usesPassword
+      ? SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+      : SecureStore.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
+  };
+}
 
 type CredentialRow = {
   id: string;
@@ -77,7 +84,7 @@ export async function createCredential(db: SQLiteDatabase, input: NewCredential)
   const id = Crypto.randomUUID();
   const username = input.category === 'identity' ? null : input.username;
 
-  await SecureStore.setItemAsync(secretKey(id), input.secret, SECRET_OPTIONS);
+  await SecureStore.setItemAsync(secretKey(id), input.secret, await secretStorageOptions());
 
   try {
     await db.runAsync(
@@ -96,8 +103,25 @@ export async function createCredential(db: SQLiteDatabase, input: NewCredential)
   return toCredential({ id, title: input.title, category: input.category, username });
 }
 
-export function getCredentialSecret(credentialId: string): Promise<string | null> {
-  return SecureStore.getItemAsync(secretKey(credentialId), SECRET_OPTIONS);
+export async function getCredentialSecret(credentialId: string): Promise<string | null> {
+  return SecureStore.getItemAsync(secretKey(credentialId), await secretStorageOptions());
+}
+
+export async function updateCredential(db: SQLiteDatabase, credentialId: string, input: NewCredential): Promise<void> {
+  await SecureStore.setItemAsync(secretKey(credentialId), input.secret, await secretStorageOptions());
+  const username = input.category === 'identity' ? null : input.username;
+
+  try {
+    await db.runAsync(
+      'UPDATE credentials SET title = ?, category = ?, username = ? WHERE id = ?',
+      input.title,
+      input.category,
+      username,
+      credentialId,
+    );
+  } catch (error) {
+    throw error;
+  }
 }
 
 // The row goes first: if that fails, the secret is still there and nothing is lost. The secret is removed after.

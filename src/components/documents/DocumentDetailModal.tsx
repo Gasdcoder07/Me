@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Text, View } from 'react-native';
-import * as LocalAuthentication from 'expo-local-authentication';
 import type * as ExpoSharing from 'expo-sharing';
 import type WebViewComponent from 'react-native-webview';
 
@@ -10,6 +9,7 @@ import { DetailField } from '@/components/ui/DetailField';
 import { Tag } from '@/components/ui/Tag';
 import { useTheme } from '@/theme/ThemeProvider';
 import { closeDocumentFile, decryptedDirectoryUri, openDocumentFile } from '@/data/documents';
+import { authenticateUser } from '@/services/authentication';
 import type { StoredDocument } from '@/types/documents';
 import { isPdfDocument } from '@/types/documents';
 import { formatLongDay } from '@/utils/dates';
@@ -37,12 +37,8 @@ export function DocumentDetailModal({ document, categoryName, onClose }: Documen
     }
 
     try {
-      const auth = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Confirma para compartir el documento',
-        cancelLabel: 'Cancelar',
-        disableDeviceFallback: false,
-      });
-      if (!auth.success) return;
+      const confirmed = await authenticateUser('Confirma para compartir el documento');
+      if (!confirmed) return;
 
       const file = await openDocumentFile(document, 'share');
       await sharing.shareAsync(file.uri, {

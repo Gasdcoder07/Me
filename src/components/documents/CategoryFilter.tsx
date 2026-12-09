@@ -97,7 +97,7 @@ function FilterPill({ label, isActive, onPress, trailing = false }: FilterPillPr
       onPress={onPress}
       className={`flex-row items-center gap-1 rounded-full border px-4 py-2 ${
         isActive ? 'border-focus bg-focus' : 'border-ink-faint'
-      }`}
+      } transition-all duration-2 00`}
     >
       <Text className={`font-medium text-sm ${isActive ? 'text-focus-text' : 'text-ink-muted'}`}>{label}</Text>
       {trailing && (

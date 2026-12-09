@@ -76,8 +76,9 @@ export default function RootLayout() {
   });
 
   // The splash covers the font wait. Waiting for the fonts keeps the first frame from showing system fallbacks.
-  // AppLock is the outermost gate after the fonts: the encrypted database opens only inside it, after the biometric
-  // unlock. Locking the app closes the database and unmounts the screens together.
+  // AppLock is the outermost gate after the fonts: the encrypted database opens only inside it, after the device
+  // unlock (biometrics or passcode) or the app password used when the device has no screen lock. Locking the app
+  // closes the database and unmounts the screens together.
   // GestureHandlerRootView lets the swipe-to-delete rows receive pan gestures.
   // ThemeProvider sits outside everything, so the splash screens and the lock screen use the saved theme too.
   return (

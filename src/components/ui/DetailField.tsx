@@ -12,13 +12,14 @@ const CLIPBOARD_CLEAR_MS = 30_000;
 type DetailFieldProps = {
   label: string;
   value: string;
+  copyValue?: string;
   // Adds a copy button beside the value.
   copyable?: boolean;
 };
 
 // Black block for one value, the same focus treatment as the vault summary.
 // Selectable, so a long press copies the value. With `copyable`, the button copies it in one tap.
-export function DetailField({ label, value, copyable = false }: DetailFieldProps) {
+export function DetailField({ label, value, copyValue, copyable = false }: DetailFieldProps) {
   const { colors } = useTheme();
   const [isCopied, setIsCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -27,8 +28,9 @@ export function DetailField({ label, value, copyable = false }: DetailFieldProps
   useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const copy = async () => {
+    const textToCopy = copyValue ?? value;
     try {
-      await Clipboard.setStringAsync(value);
+      await Clipboard.setStringAsync(textToCopy);
     } catch {
       Alert.alert("No se pudo copiar", "Inténtalo de nuevo.");
       return;
@@ -43,7 +45,7 @@ export function DetailField({ label, value, copyable = false }: DetailFieldProps
     clearTimeout(clearTimer.current);
     clearTimer.current = setTimeout(async () => {
       try {
-        if ((await Clipboard.getStringAsync()) === value) await Clipboard.setStringAsync("");
+        if ((await Clipboard.getStringAsync()) === textToCopy) await Clipboard.setStringAsync("");
       } catch {
         // Nothing to recover: the clipboard simply keeps its value.
       }

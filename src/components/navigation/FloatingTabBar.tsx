@@ -26,7 +26,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const tabIcons: Record<string, { icon: IconName; label: string }> = {
-  index: { icon: 'vault', label: 'Bóveda' },
+  index: { icon: 'shield', label: 'Bóveda' },
   files: { icon: 'files', label: 'Archivos' },
   time: { icon: 'clock', label: 'Tiempo' },
 };
@@ -95,21 +95,21 @@ export function FloatingTabBar({ state, navigation }: TabBarProps) {
         style={[{ position: 'absolute', left: BAR_INSET, right: BAR_INSET, bottom: insets.bottom + 12 }, barStyle]}
       >
         {/* Outer layer carries the shadow; the inner layer clips the glass to the capsule. */}
-        <View style={[{ height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 }, liftShadow]}>
+        <View style={[{ height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 }]}>
           <View
             style={{
               flex: 1,
               borderRadius: BAR_HEIGHT / 2,
               overflow: 'hidden',
               borderWidth: StyleSheet.hairlineWidth,
-              borderColor: withAlpha(colors.focusText, 0.7),
+              borderColor: withAlpha(colors.focusText, 0.6),
             }}
           >
             <BlurView tint={colors.appearance} intensity={30} style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.canvas, 0.5) }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.focus, 0.9) }]} />
             {/* Soft sheen along the top edge, the glass highlight. */}
             <LinearGradient
-              colors={[withAlpha(colors.focusText, 0.12), withAlpha(colors.focusText, 0)]}
+              colors={[withAlpha(colors.focusText, 0.15), withAlpha(colors.focusText, 0.1)]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 0.7 }}
               style={StyleSheet.absoluteFill}
@@ -228,7 +228,7 @@ function TabItem({ icon, label, index, position, isFocused, onPress }: TabItemPr
         >
           {/* Two icons stacked and crossfaded: muted when inactive, light when active. */}
           <Animated.View style={[StyleSheet.absoluteFill, mutedIconStyle]}>
-            <Icon name={icon} size={ICON_SIZE} color={colors.inkMuted} />
+            <Icon name={icon} size={ICON_SIZE} color={colors.onHighlight} />
           </Animated.View>
           <Animated.View style={[StyleSheet.absoluteFill, lightIconStyle]}>
             <Icon name={icon} size={ICON_SIZE} color={colors.onAccent} />

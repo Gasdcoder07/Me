@@ -29,7 +29,8 @@
       "permissions": [
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
-      ]
+      ],
+      "package": "com.gasdcoder07.me"
     },
     "web": {
       "favicon": "./assets/favicon.png",

@@ -7,11 +7,12 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 type NextReminderCardProps = {
   reminder: Reminder | null;
+  reminders?: Reminder[];
 };
 
 // The reminder closest in time, shown first. Without upcoming reminders it shows an empty state.
 // Translucent card for the dark top panel: a faint tint of the focus text, no hairline edge.
-export function NextReminderCard({ reminder }: NextReminderCardProps) {
+export function NextReminderCard({ reminder, reminders = [] }: NextReminderCardProps) {
   const { colors } = useTheme();
 
   if (!reminder) {
@@ -29,9 +30,31 @@ export function NextReminderCard({ reminder }: NextReminderCardProps) {
 
   const remindAt = new Date(reminder.remindAt);
 
+  const upcoming = reminders
+    .sort((a, b) => a.remindAt - b.remindAt)
+    .slice(0, 3);
+
   return (
+    <View className="relative flex-1" style={{ minHeight: 96 }}>
+      {upcoming.slice(1, 3).reverse().map((item, reverseIndex) => {
+        const layer = reverseIndex === 0 ? 2 : 1;
+        return (
+          <View
+            key={item.id}
+            pointerEvents="none"
+            className="absolute inset-x-0 rounded-block"
+            style={{
+              height: 96,
+              top: 8 * layer,
+              transform: [{ scale: layer === 1 ? 0.95 : 0.90 }],
+              opacity: layer === 1 ? 0.72 : 0.52,
+              backgroundColor: withAlpha(colors.focusText, 0.12),
+            }}
+          />
+        );
+      })}
     <View
-      className="flex-1 justify-between rounded-block p-5"
+      className="justify-between rounded-block p-5"
       style={{ backgroundColor: withAlpha(colors.focusText, 0.2), minHeight: 96 }}
     >
       <Text className="font-medium text-xs uppercase text-focus-text" style={{ opacity: 0.6 }}>
@@ -46,6 +69,7 @@ export function NextReminderCard({ reminder }: NextReminderCardProps) {
           {formatShortDay(remindAt)} · {formatTime(remindAt)}
         </Text>
       </View>
+    </View>
     </View>
   );
 }

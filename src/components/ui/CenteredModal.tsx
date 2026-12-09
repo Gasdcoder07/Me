@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } f
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { CircleButton } from '@/components/ui/CircleButton';
+import { ModalHeader } from '@/components/ui/ModalHeader';
 import { duration, easing, timing } from '@/constants/motion';
 import { liftShadow, radii } from '@/constants/theme';
 import { SCRIM, withAlpha } from '@/constants/themes';
@@ -76,11 +76,11 @@ export function CenteredModal({ onClose, dismissed = false, actions, children }:
             }}
             contentContainerStyle={{ padding: 24, gap: 20, alignItems: 'stretch' }}
           >
+            <ModalHeader onClose={close} />
             {children}
 
             <View className="flex-row items-center justify-center gap-4 pt-2">
               {actions}
-              <CircleButton icon="close" label="Cerrar" variant="solid" size={56} onPress={close} />
             </View>
           </ScrollView>
         </Animated.View>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import * as Crypto from 'expo-crypto';
 import { Pressable, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 
@@ -6,9 +7,9 @@ import { FormSheet } from '@/components/ui/FormSheet';
 import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
 import { LineField } from '@/components/ui/LineField';
 import { credentialUsernameLabel } from '@/components/vault/credentialCategory';
-import { createCredential, type NewCredential } from '@/data/credentials';
+import { createCredential, updateCredential, type NewCredential } from '@/data/credentials';
 import { useFieldScroll } from '@/hooks/useKeyboard';
-import type { CredentialCategory, LoginCategory } from '@/types/vault';
+import type { Credential, CredentialCategory, LoginCategory } from '@/types/vault';
 
 // One draft holds every field, so switching category keeps what was typed in each one.
 type CredentialDraft = {
@@ -50,11 +51,23 @@ type CredentialFormModalProps = {
   visible: boolean;
   onClose: () => void;
   onSaved: () => Promise<void>;
+  initialCredential?: Credential;
+  initialSecret?: string;
 };
 
-export function CredentialFormModal({ visible, onClose, onSaved }: CredentialFormModalProps) {
+export function CredentialFormModal({ visible, onClose, onSaved, initialCredential, initialSecret }: CredentialFormModalProps) {
   const db = useSQLiteContext();
-  const [draft, setDraft] = useState<CredentialDraft>(emptyDraft);
+  const [draft, setDraft] = useState<CredentialDraft>(() =>
+    initialCredential
+      ? {
+          category: initialCredential.category,
+          title: initialCredential.title,
+          username: initialCredential.category === 'identity' ? '' : initialCredential.username,
+          password: initialCredential.category === 'identity' ? '' : (initialSecret ?? ''),
+          data: initialCredential.category === 'identity' ? (initialSecret ?? '') : '',
+        }
+      : emptyDraft,
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { scrollRef, fieldProps } = useFieldScroll();
@@ -65,8 +78,17 @@ export function CredentialFormModal({ visible, onClose, onSaved }: CredentialFor
 
   const isValid = isComplete(draft);
 
+
   const updateDraft = <K extends keyof CredentialDraft>(key: K, value: CredentialDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const generatePassword = async () => {
+    const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-';
+    const bytes = await Crypto.getRandomBytesAsync(24);
+    let password = '';
+    for (const byte of bytes) password += characters[byte % characters.length];
+    updateDraft('password', password);
   };
 
   const closeAndReset = () => {
@@ -88,7 +110,11 @@ export function CredentialFormModal({ visible, onClose, onSaved }: CredentialFor
         : { category: draft.category, title, username: draft.username.trim(), secret: draft.password };
 
     try {
-      await createCredential(db, input);
+      if (initialCredential) {
+        await updateCredential(db, initialCredential.id, input);
+      } else {
+        await createCredential(db, input);
+      }
       await onSaved();
       closeAndReset();
     } catch {
@@ -176,18 +202,30 @@ export function CredentialFormModal({ visible, onClose, onSaved }: CredentialFor
           </View>
 
           <View onLayout={passwordField.onLayout}>
-            <LineField
-              label="Contraseña"
-              placeholder="••••••••"
-              value={draft.password}
-              onChangeText={(value) => updateDraft('password', value)}
-              onFocus={passwordField.onFocus}
-              secureTextEntry
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="off"
-              textContentType="none"
-            />
+            <View className="flex-row items-end gap-3">
+              <View className="flex-1">
+                <LineField
+                  label="Contraseña"
+                  placeholder="••••••••"
+                  value={draft.password}
+                  onChangeText={(value) => updateDraft('password', value)}
+                  onFocus={passwordField.onFocus}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="off"
+                  textContentType="none"
+                />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Generar contraseña segura"
+                onPress={generatePassword}
+                className="mb-1 h-12 w-12 items-center justify-center rounded-full bg-accent"
+              >
+                <Text className="font-title text-lg text-on-accent">✦</Text>
+              </Pressable>
+            </View>
           </View>
         </>
       )}

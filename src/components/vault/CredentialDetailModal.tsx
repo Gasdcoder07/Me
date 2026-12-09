@@ -1,17 +1,16 @@
+import { useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/icons/Icon";
 import { CenteredModal } from "@/components/ui/CenteredModal";
 import { DetailField } from "@/components/ui/DetailField";
 import { Tag } from "@/components/ui/Tag";
 import {
-  credentialCategoryIcon,
   credentialCategoryLabel,
   credentialSecretLabel,
   credentialUsernameLabel,
 } from "@/components/vault/credentialCategory";
-import { DitherEmblem } from "@/components/vault/DitherEmblem";
 import { radii } from "@/constants/theme";
 import { withAlpha } from "@/constants/themes";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -21,11 +20,14 @@ type CredentialDetailModalProps = {
   credential: Credential;
   secret: string;
   onClose: () => void;
+  onEdit: (credential: Credential) => void;
+  onDelete: (credential: Credential) => void;
 };
 
 // Shown only after Face ID. The header block mirrors the card: the dithered emblem on top, then black with the accent color and display title.
-export function CredentialDetailModal({ credential, secret, onClose }: CredentialDetailModalProps) {
+export function CredentialDetailModal({ credential, secret, onClose, onEdit, onDelete }: CredentialDetailModalProps) {
   const { colors } = useTheme();
+  const [isSecretVisible, setIsSecretVisible] = useState(false);
 
   return (
     <CenteredModal onClose={onClose}>
@@ -73,7 +75,39 @@ export function CredentialDetailModal({ credential, secret, onClose }: Credentia
         </>
       )}
 
-      <DetailField label={credentialSecretLabel[credential.category]} value={secret} copyable />
+      <DetailField
+        label={credentialSecretLabel[credential.category]}
+        value={isSecretVisible ? secret : "••••••••"}
+        copyValue={secret}
+        copyable
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={isSecretVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+        onPress={() => setIsSecretVisible((current) => !current)}
+        className="self-start rounded-full border border-ink-faint px-4 py-2"
+      >
+        <View className="flex-row items-center gap-2">
+          <Icon name={isSecretVisible ? "eyeOff" : "eye"} size={18} color={colors.ink} />
+          <Text className="font-medium text-sm text-ink">{isSecretVisible ? "Ocultar" : "Mostrar"}</Text>
+        </View>
+      </Pressable>
+      <View className="flex-row gap-3">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onEdit(credential)}
+          className="flex-1 items-center rounded-full bg-accent py-4"
+        >
+          <Text className="font-title text-base text-on-accent">Editar</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onDelete(credential)}
+          className="flex-1 items-center rounded-full border border-coral py-4"
+        >
+          <Text className="font-title text-base text-coral">Eliminar</Text>
+        </Pressable>
+      </View>
     </CenteredModal>
   );
 }
